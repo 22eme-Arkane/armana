@@ -93,18 +93,20 @@ export async function viewCalendar() {
   // ne pas se confondre avec la barre translucide des filtres rapides.
   const universRow = el('div', 'chips-row chips-row--studio chips-row--cats chips-row--univers')
   universRow.setAttribute('role', 'tablist')
-  const universBtns = UNIVERS.map((u) => {
+  // « Tous » en tête, choisi à l'ouverture (11/12/2026) : on voit d'abord
+  // tout, puis on resserre si on veut.
+  const universBtns = [{ cle: '', nom: 'Tous' }, ...UNIVERS].map((u) => {
     const b = el('button', 'chip', u.nom)
     b.type = 'button'
     b.setAttribute('role', 'tab')
     b.dataset.cle = u.cle
-    b.addEventListener('click', () => setUnivers(u.cle))
+    b.addEventListener('click', () => setUnivers(u.cle || null))
     universRow.appendChild(b)
     return b
   })
   head.appendChild(universRow)
   const paintCats = () => {
-    const u = getUnivers()
+    const u = getUnivers() ?? ''
     for (const b of universBtns) {
       b.classList.toggle('is-active', b.dataset.cle === u)
       b.setAttribute('aria-selected', String(b.dataset.cle === u))
@@ -394,8 +396,9 @@ export async function viewCalendar() {
   ligneCalendrier.appendChild(lienAsso)
   wrap.appendChild(sectionLabel)
   wrap.appendChild(list)
+  // Le lien est là dans TOUS les univers, Culture et Tous compris (11/12/2026).
   const peindreEntreeAsso = () => {
-    lienAsso.hidden = getUnivers() === 'culture'
+    lienAsso.hidden = false
   }
   peindreEntreeAsso()
 

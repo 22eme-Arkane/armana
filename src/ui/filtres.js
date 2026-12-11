@@ -239,7 +239,8 @@ export function ouvrirFiltres(onChange, { carte: depuisCarte = false } = {}) {
   const blocStyles = bloc('Univers et styles', icon('ticket'), 'jaune', null)
   pastilles(
     blocStyles,
-    [...(depuisCarte ? [{ cle: null, texte: 'Tous' }] : []), ...UNIVERS.map((u) => ({ cle: u.cle, texte: u.nom }))],
+    // « Tous » en tête, depuis la Carte comme depuis l'Agenda (11/12/2026).
+    [{ cle: null, texte: 'Tous' }, ...UNIVERS.map((u) => ({ cle: u.cle, texte: u.nom }))],
     (u) => lireUnivers() === u,
     (u) => (depuisCarte ? setUniversCarte(u) : setUnivers(u))
   ).classList.add('choix--univers')

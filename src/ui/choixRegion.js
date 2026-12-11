@@ -9,7 +9,7 @@
 import { el } from './components.js'
 import { icon } from './icons.js'
 import { getUserLocation } from '../lib/geo.js'
-import { REGIONS, departementEnFrance, deptsDeRegion, nomRegion, regionDuDept } from '../lib/departements.js'
+import { CODES_DEPARTEMENTS, REGIONS, departementEnFrance, deptsDeRegion, nomRegion, regionDuDept } from '../lib/departements.js'
 import { setMesDepartements } from '../lib/mesDepartements.js'
 import './choixRegion.css'
 
@@ -64,6 +64,12 @@ export function ouvrirChoixRegion(onChoix) {
     b.addEventListener('click', () => choisir(r.code))
     liste.appendChild(b)
   }
+  // « Toute la France » (Matthieu, 11/12/2026) : pour qui veut tout voir, en
+  // dernier, sur toute la largeur — distinct des régions.
+  const france = el('button', 'choix-region__region choix-region__region--france', 'Toute la France')
+  france.type = 'button'
+  france.addEventListener('click', () => choisir(null))
+  liste.appendChild(france)
   carte.appendChild(liste)
   carte.appendChild(
     el(
@@ -75,7 +81,8 @@ export function ouvrirChoixRegion(onChoix) {
   )
 
   function choisir(region, annonce = null) {
-    const codes = setMesDepartements(deptsDeRegion(region))
+    // `region` null : toute la France, les 96 départements.
+    const codes = setMesDepartements(region ? deptsDeRegion(region) : CODES_DEPARTEMENTS)
     if (annonce) msg.textContent = annonce
     // Un instant pour lire l'annonce de la localisation, puis on ferme.
     setTimeout(

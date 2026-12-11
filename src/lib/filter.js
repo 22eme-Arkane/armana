@@ -16,14 +16,16 @@
 
 import { getMesDepartements, setMesDepartements } from './mesDepartements.js'
 import { dayKey } from './recurrence.js'
-import { UNIVERS, UNIVERS_PAR_DEFAUT, universDe } from './univers.js'
+import { UNIVERS, universDe } from './univers.js'
 
 /**
- * L'univers regardé : Culture, Ateliers ou Vie locale (lib/univers.js).
- * Comme le reste, il repart sur Culture à chaque lancement — et il ne compte
- * pas comme un filtre : c'est l'endroit où l'on est, pas un tri qu'on oublie.
+ * L'univers regardé : Tous (`null`), Culture, Ateliers ou Vie locale
+ * (lib/univers.js). Comme le reste, il repart sur Tous à chaque lancement — et
+ * il ne compte pas comme un filtre : c'est l'endroit où l'on est.
  */
-let univers = UNIVERS_PAR_DEFAUT
+// ⚠ « TOUS » PAR DÉFAUT DEPUIS LE 11/12/2026 (`null`) : à l'ouverture, on voit
+// tout l'agenda, puis on choisit un univers si on le souhaite (Matthieu).
+let univers = null
 /** Styles retenus. Ensemble VIDE = tous les styles, jamais « aucun ». */
 let styles = new Set()
 /** Tarifs retenus ('gratuit' | 'libre' | 'payant' | 'chapeau'). Vide = tous.
@@ -64,8 +66,9 @@ export function getUnivers() {
 
 /** Changer d'univers relâche les styles : ceux d'un autre univers n'y sont pas. */
 export function setUnivers(cle) {
-  if (!UNIVERS.some((u) => u.cle === cle) || cle === univers) return
-  univers = cle
+  const prochain = cle == null ? null : UNIVERS.some((u) => u.cle === cle) ? cle : univers
+  if (prochain === univers) return
+  univers = prochain
   styles = new Set()
   notifier()
 }
